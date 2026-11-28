@@ -41,7 +41,7 @@ public struct AliasLabels: Sendable {
     public var liveAsked = "Asked: someone will join when they can."
     public var liveNow = "Live: support is here."
     public var typing = "Support is typing…"
-    public var agent = "Answered by an agent, not a person"
+    public var agent = "Automated reply"
     public var support = "Support"
     public var you = "You"
     public var statusWords: [String: String] = ["open": "Open", "in_progress": "In progress", "waiting": "Waiting on you",
@@ -112,7 +112,7 @@ public struct AliasLabels: Sendable {
         liveAsked = "Poproszono o rozmowę na żywo. Ktoś ze wsparcia dołączy, gdy tylko będzie to możliwe."
         liveNow = "Na żywo: wsparcie jest tutaj."
         typing = "Wsparcie pisze…"
-        agent = "Odpowiedź automatyczna, nie od człowieka"
+        agent = "Odpowiedź automatyczna"
         support = "Wsparcie"
         you = "Ty"
         statusWords = ["open": "Otwarte", "in_progress": "W toku", "waiting": "Czeka na Ciebie",

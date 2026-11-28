@@ -51,6 +51,15 @@ AliasSupportView(client: alias, labels: words)
 words.newAnswers(3)                          // "3 nowe odpowiedzi": plurals by the language's rules
 ```
 
+The same words, by the same names, are in the TypeScript and Godot clients. More:
+[Languages](https://getalias.support/guide/integration/languages).
+
+## Labels
+
+`alias.report(note, labels: ["feedback"])` puts label ids of the product's (**Products → Labels** on the
+panel) on the ticket, for a screen that already knows what it is. One the product hasn't is dropped. They're
+support's from then on: the user's views of the ticket don't have them.
+
 ## The identity
 
 The service makes it (an id and a secret, from a secure random source); the client asks for it the first

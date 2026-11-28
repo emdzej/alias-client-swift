@@ -128,9 +128,12 @@ public actor AliasClient {
         return id
     }
 
-    public func report(_ note: String, _ x: Extras = Extras(), appVersion v: String? = nil) async throws -> Ticket {
+    /// - labels: label ids of the product's to put on it (a feedback button's "feedback"); one it hasn't is
+    ///   dropped. Support's from then on: the user's views of the ticket don't have them.
+    public func report(_ note: String, _ x: Extras = Extras(), appVersion v: String? = nil, labels: [String] = []) async throws -> Ticket {
         let c = try await prepare(note, x)
         var body: JSONObject = ["note": .string(c.note ?? note)]
+        if !labels.isEmpty { body["labels"] = .array(labels.map { .string($0) }) }
         if let f = x.format { body["format"] = .string(f.rawValue) }
         if let ctx = c.context { body["context"] = .object(ctx) }
         if let t = c.telemetry { body["telemetry"] = .object(t) }
