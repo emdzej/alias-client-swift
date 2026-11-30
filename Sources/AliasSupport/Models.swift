@@ -138,7 +138,24 @@ public struct Me: Codable, Sendable {
     public let createdAt: String
     public let devices: Int
     public let contact: Contact?
-    enum CodingKeys: String, CodingKey { case id, createdAt = "created_at", devices, contact }
+    /// The product's facts about this user, set by support (id → value: ["plan": "pro"]); empty: none.
+    public let attributes: [String: String]
+    enum CodingKeys: String, CodingKey { case id, createdAt = "created_at", devices, contact, attributes }
+    public init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        createdAt = try c.decode(String.self, forKey: .createdAt)
+        devices = try c.decode(Int.self, forKey: .devices)
+        contact = try c.decodeIfPresent(Contact.self, forKey: .contact)
+        attributes = try c.decodeIfPresent([String: String].self, forKey: .attributes) ?? [:] // (an older service sends none)
+    }
+}
+
+/// A signed token (`attributesToken`): the JWT, and when it stops being good.
+public struct SignedToken: Codable, Sendable {
+    public let token: String
+    public let expiresAt: String
+    enum CodingKeys: String, CodingKey { case token, expiresAt = "expires_at" }
 }
 
 public struct Entry: Codable, Sendable, Identifiable {

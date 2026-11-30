@@ -60,6 +60,17 @@ The same words, by the same names, are in the TypeScript and Godot clients. More
 panel) on the ticket, for a screen that already knows what it is. One the product hasn't is dropped. They're
 support's from then on: the user's views of the ticket don't have them.
 
+## Attributes
+
+`try await alias.attributes()` is the user's attributes, the product's facts about them (defined on the
+panel: **Products → User attributes**, set by support on the user), id → value: `["plan": "pro"]`
+(`me().attributes` too). Read only: an app can't set them. Empty for none.
+
+Where an attribute decides something that matters (unlocking a plan), don't decide it in the app:
+the user controls the device. `attributesToken(nonce)` gives a signed token for your backend to check
+with the deployment's keys (`/.well-known/jwks.json`):
+https://getalias.support/guide/integration/trusted-attributes.
+
 ## The identity
 
 The service makes it (an id and a secret, from a secure random source); the client asks for it the first

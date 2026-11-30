@@ -98,6 +98,20 @@ public actor AliasClient {
 
     public func identityChallenge() async throws -> Challenge { try await call("GET", "/api/v1/identity/challenge", who: .none) }
     public func me() async throws -> Me { try await call("GET", "/api/v1/me") }
+    /// The user's attributes (id → value), as support set them: `try await alias.attributes()["plan"] == "pro"`. Read only.
+    public func attributes() async throws -> [String: String] { try await me().attributes }
+    /// What the service says of this user (id, product, attributes), signed: a JWT for your own backend, which
+    /// checks it with the deployment's keys (`<url>/.well-known/jwks.json`) and trusts it, not what the app
+    /// says. Good for 5 minutes. `nonce`: your backend's, put in the token as sent. Checking it in the app
+    /// proves nothing: whoever controls the device controls the check.
+    public func attributesToken(nonce: String? = nil) async throws -> SignedToken {
+        var path = "/api/v1/me/token"
+        if let nonce, !nonce.isEmpty {
+            var q = URLComponents(); q.queryItems = [URLQueryItem(name: "nonce", value: nonce)]
+            path += "?" + (q.percentEncodedQuery ?? "")
+        }
+        return try await call("GET", path)
+    }
 
     /// Erase the id and everything of it at the service, and forget it here.
     public func eraseMe() async throws -> Erased {
