@@ -99,6 +99,15 @@ The screenshot editor (`AliasRedactorView`, inside the sheet too) draws solid bo
 blur, and Done gives a new JPEG drawn from the pixels: no EXIF, no location, no device. A screenshot sent
 without editing is re-encoded the same way. `RedactImage.cgImage(from:)` reads an image file upright.
 
+## Answers by email
+
+Where the product offers it (`product.emailAnswers`), a user giving an email address may ask for support's
+answers by email too, and reply to them by email: `setContact(kind: "email", value:, consent:, emailAnswers: true)`
+(`AliasReportView` shows the toggle, `labels.emailAnswers`). The contact's `emailAnswers` is `"pending"` until
+the user opens a link mailed to the address, then `"on"`; `setEmailAnswers(true)` sends the link again,
+`setEmailAnswers(false)` stops them. An entry written by email has `via == "email"` (the thread shows
+`labels.byEmail`).
+
 ## Answers and live
 
 `watch()` is an `AsyncStream` of updates: answers (each once) from the stream (/api/v1/events) while it's

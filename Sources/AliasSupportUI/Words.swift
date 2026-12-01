@@ -44,6 +44,13 @@ public struct AliasLabels: Sendable {
     public var agent = "Automated reply"
     public var support = "Support"
     public var you = "You"
+    public var emailAnswers = "Also email me support's answers"
+    public var emailAnswersNote = "We'll email you a link to confirm the address first."
+    public var emailAnswersPending = "Check your email to confirm the address."
+    public var emailAnswersResend = "Send the link again"
+    public var emailAnswersOn = "Support's answers come to your email too."
+    public var emailAnswersStop = "Stop the emails"
+    public var byEmail = "by email"
     public var statusWords: [String: String] = ["open": "Open", "in_progress": "In progress", "waiting": "Waiting on you",
                                                  "resolved": "Resolved", "closed": "Closed"]
     /// "{n} new answers", by the language's plural forms (English: one, other; Polish: one, few, many).
@@ -115,6 +122,13 @@ public struct AliasLabels: Sendable {
         agent = "Odpowiedź automatyczna"
         support = "Wsparcie"
         you = "Ty"
+        emailAnswers = "Wysyłaj mi też odpowiedzi wsparcia e-mailem"
+        emailAnswersNote = "Najpierw wyślemy link, aby potwierdzić adres."
+        emailAnswersPending = "Sprawdź pocztę, aby potwierdzić adres."
+        emailAnswersResend = "Wyślij link ponownie"
+        emailAnswersOn = "Odpowiedzi wsparcia przychodzą też na Twój e-mail."
+        emailAnswersStop = "Nie wysyłaj e-maili"
+        byEmail = "e-mailem"
         statusWords = ["open": "Otwarte", "in_progress": "W toku", "waiting": "Czeka na Ciebie",
                        "resolved": "Rozwiązane", "closed": "Zamknięte"]
         newAnswerForms = ["{n} nowa odpowiedź", "{n} nowe odpowiedzi", "{n} nowych odpowiedzi"]

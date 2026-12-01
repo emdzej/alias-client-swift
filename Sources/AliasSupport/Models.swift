@@ -70,6 +70,9 @@ public struct Product: Codable, Sendable {
     public let live: Live?
     /// The language its words (name, fields' labels, consent) came in, of those it has ("" or nil: as written).
     public let lang: String?
+    /// A user giving an email contact may ask for support's answers by email too (`setContact`'s
+    /// `emailAnswers`, `setEmailAnswers`).
+    public let emailAnswers: Bool?
 
     public struct Conversations: Codable, Sendable {
         public let mode: Mode
@@ -86,7 +89,7 @@ public struct Product: Codable, Sendable {
     enum CodingKeys: String, CodingKey {
         case id, name, privacyURL = "privacy_url", branding, fields, contact, contactKinds = "contact_kinds",
              contactConsent = "contact_consent", redact, removable, attachments, formats, telemetryMax = "telemetry_max",
-             conversations, live, lang
+             conversations, live, lang, emailAnswers = "email_answers"
     }
 }
 
@@ -123,7 +126,10 @@ public struct Contact: Codable, Sendable {
     public let value: String
     public let givenAt: String
     public let consent: Consent?
-    enum CodingKeys: String, CodingKey { case kind, value, givenAt = "given_at", consent }
+    /// Support's answers by email: off; pending (a link was mailed to confirm the address, nothing else is
+    /// sent until it's opened); on (each answer is mailed, and a reply by email joins the thread).
+    public let emailAnswers: String?
+    enum CodingKeys: String, CodingKey { case kind, value, givenAt = "given_at", consent, emailAnswers = "email_answers" }
 }
 
 public struct ContactState: Codable, Sendable {
@@ -173,8 +179,10 @@ public struct Entry: Codable, Sendable, Identifiable {
     public let hasScreenshot: Bool?
     /// Support's, but written by an agent (an AI agent, a script), not a person: show the user it was.
     public let agent: Bool?
+    /// How it came, if not the app: email (the user's reply by email).
+    public let via: String?
     enum CodingKeys: String, CodingKey {
-        case id, author, name, kind, body, format, createdAt = "created_at", context, attachments, hasScreenshot = "has_screenshot", agent
+        case id, author, name, kind, body, format, createdAt = "created_at", context, attachments, hasScreenshot = "has_screenshot", agent, via
     }
 }
 

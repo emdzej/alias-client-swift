@@ -126,10 +126,20 @@ public actor AliasClient {
 
     /// Give a contact, once the user has agreed to `consent` (the product's `contactConsent`), shown to
     /// them whole. An older text than the product's now is refused (409: show the new one, ask again).
-    public func setContact(kind: String, value: String, consent: ConsentText) async throws -> ContactState {
+    /// `emailAnswers`: support's answers by email too (an email contact, where the product's `emailAnswers`
+    /// is true); a link is mailed to confirm the address first.
+    public func setContact(kind: String, value: String, consent: ConsentText, emailAnswers: Bool = false) async throws -> ContactState {
         var c: JSONObject = ["version": .string(consent.version)]
         if let v = appVersion { c["app_version"] = .string(v) }
-        return try await call("PUT", "/api/v1/me/contact", json: ["kind": .string(kind), "value": .string(value), "consent": .object(c)])
+        var body: JSONObject = ["kind": .string(kind), "value": .string(value), "consent": .object(c)]
+        if emailAnswers { body["email_answers"] = .bool(true) }
+        return try await call("PUT", "/api/v1/me/contact", json: body)
+    }
+
+    /// Support's answers by email: on, a link is mailed to confirm the address (asked again while pending,
+    /// it's sent again); off, at once.
+    public func setEmailAnswers(_ on: Bool) async throws -> ContactState {
+        try await call("POST", "/api/v1/me/contact/answers", json: ["on": .bool(on)])
     }
 
     public func withdrawContact() async throws -> ContactState { try await call("DELETE", "/api/v1/me/contact") }

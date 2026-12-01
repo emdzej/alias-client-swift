@@ -56,6 +56,8 @@ public struct AliasReportView: View {
     @State private var removed: Set<String> = []
     @State private var contact = ""
     @State private var agreed = false
+    @State private var byEmail = false
+    @State private var answers: String?
     @State private var sending = false
     @State private var problem: String?
     @State private var sent: Ticket?
@@ -102,6 +104,19 @@ public struct AliasReportView: View {
                         Text(consent.text).font(.footnote)
                         Toggle(labels.agree, isOn: $agreed)
                     }
+                    if p.emailAnswers == true, contact.contains("@") {
+                        Toggle(labels.emailAnswers, isOn: $byEmail)
+                        if byEmail { Text(labels.emailAnswersNote).font(.footnote).foregroundStyle(.secondary) }
+                    }
+                }
+            }
+            if let answers, answers != "off" {
+                Section {
+                    Text(answers == "pending" ? labels.emailAnswersPending : labels.emailAnswersOn)
+                    if answers == "pending" {
+                        Button(labels.emailAnswersResend) { Task { await setAnswers(true) } }
+                    }
+                    Button(labels.emailAnswersStop) { Task { await setAnswers(false) } }
                 }
             }
             Section {
@@ -124,6 +139,12 @@ public struct AliasReportView: View {
                 }
                 .frame(minWidth: 480, minHeight: 420)
             }
+        }
+    }
+
+    private func setAnswers(_ on: Bool) async {
+        do { answers = try await client.setEmailAnswers(on).contact?.emailAnswers } catch {
+            problem = (error as? AliasError)?.message ?? error.localizedDescription
         }
     }
 
@@ -161,7 +182,10 @@ public struct AliasReportView: View {
             if let screenshot, includeShot { x.screenshot = try redacted ?? RedactImage.jpeg(screenshot, []) } // (re-encoded either way: no metadata)
             let t = try await client.report(note, x)
             if !contact.isEmpty, agreed, let consent = product?.contactConsent {
-                _ = try await client.setContact(kind: contact.contains("@") ? "email" : "other", value: contact, consent: consent)
+                let email = contact.contains("@")
+                let st = try await client.setContact(kind: email ? "email" : "other", value: contact, consent: consent,
+                                                     emailAnswers: email && byEmail && product?.emailAnswers == true)
+                answers = st.contact?.emailAnswers
             }
             sent = t; note = ""
             onSent(t)
@@ -226,7 +250,7 @@ public struct AliasTicketView: View {
                         ForEach(t.thread ?? []) { e in
                             if e.kind == "comment" {
                                 bubble(e.author == "user" ? labels.you : (e.name ?? labels.support), aliasText(e.body, format: e.format),
-                                       mine: e.author == "user", agent: e.agent == true)
+                                       mine: e.author == "user", agent: e.agent == true, byEmail: e.via == "email")
                             } else {
                                 Text(e.body).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity)
                             }
@@ -273,11 +297,12 @@ public struct AliasTicketView: View {
         }
     }
 
-    private func bubble(_ who: String, _ text: AttributedString, mine: Bool, agent: Bool) -> some View {
+    private func bubble(_ who: String, _ text: AttributedString, mine: Bool, agent: Bool, byEmail: Bool = false) -> some View {
         VStack(alignment: mine ? .trailing : .leading, spacing: 4) {
             Text(who).font(.caption).foregroundStyle(.secondary)
             Text(text).padding(10).background(mine ? Color.accentColor.opacity(0.15) : Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
             if agent { Text(labels.agent).font(.caption2).foregroundStyle(.secondary) }
+            if byEmail { Text(labels.byEmail).font(.caption2).foregroundStyle(.secondary) }
         }
         .frame(maxWidth: .infinity, alignment: mine ? .trailing : .leading)
     }
